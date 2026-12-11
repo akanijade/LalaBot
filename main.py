@@ -108,11 +108,19 @@ async def on_message(message):
     if msg == '/test':
         await message.channel.send('ping pong!')
         
-    if data["responding"]:
-        options = starter_encouragements
-        if "encouragements" in data:
-            options = options + data["encouragements"]
+    # if data["responding"]:
+    #     options = starter_encouragements
+    #     if "encouragements" in data:
+    #         options = options + data["encouragements"]
 
+    #     if any(word in msg.lower() for word in sad_words):
+    #         await message.channel.send(random.choice(options))
+    if data["responding"]:
+        options = data.get("encouragements", [])
+
+        if not options:
+            options = starter_encouragements
+    
         if any(word in msg.lower() for word in sad_words):
             await message.channel.send(random.choice(options))
 
