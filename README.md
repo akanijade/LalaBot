@@ -1,7 +1,7 @@
 # LalaBot
 A discord bot that generates an inspiring quote and replies cheering up quotes when detect sad words. 
 <br> 
-Application is still using repl.it and UptimeRobot
+Application used to use using repl.it and UptimeRobot. Current product deployed in fly.io and Github.
 <br>
 [Source Code in Repl.it](https://replit.com/@akanijade/Lala-Bot#main.py)
 <br>
