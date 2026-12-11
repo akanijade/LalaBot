@@ -121,7 +121,12 @@ async def on_message(message):
         if not options:
             options = starter_encouragements
     
-        if any(word in msg.lower() for word in sad_words):
+        # if any(word in msg.lower() for word in sad_words):
+        #     await message.channel.send(random.choice(options))
+        if any(word in msg.lower() for word in data.get("crisis_words", [])):
+            await message.channel.send(data["crisis_response"])
+        
+        elif any(word in msg.lower() for word in sad_words):
             await message.channel.send(random.choice(options))
 
         if any(word in msg.lower() for word in mean_words):
