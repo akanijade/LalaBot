@@ -3,6 +3,7 @@ import os
 import requests
 import json
 import random
+import re
 from replit import db
 from keep_alive import keep_alive
 
@@ -21,18 +22,29 @@ DATA_FILE = "data.json"
 #     "shoot my head", "cut my life into pieces", "kill me", "suicide", 
 #     "my dick is small", "i want to die", "suicidal"
 # ]
-sad_words = [
-    "sad", "depressed", "unhappy", "angry", "miserable", "depressing",
-    "heartbroken", "upset", " bad ", "worried", "sorry", "dissapointed", 
-    "shoot my head", "cut my life into pieces", "kill me", "suicide", 
-    "my dick is small", "i want to die", "suicidal", "feel like shit", "gloomy",
-    "melancholy", "dispirited", "low-spirited", "somber", "slightly upset", "sorrowful", 
-    "dejected", "despondent", "miserable", "wretched", "heavy-hearted", "morose", 
-    "crestfallen", "grief-stricken", "devastated", "bereaved", "desolate",       
-    "anguished", "tormented", "dismayed", "despairing", "crushed",   "overwhelmed", "kill myself", "kms","i'm gonna die","kms"
-]
+# sad_words = [
+#     "sad", "depressed", "unhappy", "angry", "miserable", "depressing",
+#     "heartbroken", "upset", " bad ", "worried", "sorry", "dissapointed", 
+#     "shoot my head", "cut my life into pieces", "kill me", "suicide", 
+#     "my dick is small", "i want to die", "suicidal", "feel like shit", "gloomy",
+#     "melancholy", "dispirited", "low-spirited", "somber", "slightly upset", "sorrowful", 
+#     "dejected", "despondent", "miserable", "wretched", "heavy-hearted", "morose", 
+#     "crestfallen", "grief-stricken", "devastated", "bereaved", "desolate",       
+#     "anguished", "tormented", "dismayed", "despairing", "crushed",   "overwhelmed", "kill myself", "kms","i'm gonna die","kms"
+# ]
+sad_words = ["sad", "depressed", "unhappy", "angry", "miserable", "depressing", "heartbroken", 
+             "upset", "worried", "sorry", "disappointed", "disappointing", "feel like shit", "feeling down", 
+             "feeling low", "feel empty", "empty inside", "lonely", "alone", "hopeless", "helpless", "worthless", 
+             "useless", "failure", "i failed", "i give up", "giving up", "exhausted", "burnt out", "burned out", 
+             "overwhelmed", "stressed", "anxious", "scared", "afraid", "terrified", "insecure", "inadequate", "not good enough", 
+             "nobody cares", "no one cares", "nobody understands", "no one understands", "i feel unwanted", "i feel unloved", 
+             "i feel invisible", "i feel forgotten", "i miss them", "i miss him", "i miss her", "i hate myself", "i hate my life", 
+             "i can't do this", "i cannot do this", "i'm struggling", "im struggling", "having a hard time", "bad day", "rough day", 
+             "terrible day", "everything sucks", "nothing is going right", "nothing matters", "feel like crying", "i want to cry", "crying", "gloomy", "melancholy", "dispirited", "low-spirited", "somber", "sorrowful", "dejected", "despondent", "wretched", "heavy-hearted", "morose", "crestfallen", "grief-stricken", "devastated", "bereaved", "desolate", "anguished", "tormented", "dismayed", "despairing", "crushed"]
 
-mean_words = ["shut up", "fuck off", "fuck you", "fuck"]
+# mean_words = ["shut up", "fuck off", "fuck you", "fuck"]
+mean_words = ["shut up", "fuck off", "fuck you", 
+              "fuck", "bitch", "asshole", "idiot", "stupid", "dumb", "moron", "loser", "pathetic", "worthless", "ugly", "hate you", "i hate you", "go away", "nobody likes you", "you're annoying", "you are annoying", "you're useless", "you are useless", "you're stupid", "you are stupid", "get lost", "you're trash", "you are trash", "you're pathetic", "you are pathetic"]
 
 starter_encouragements = [
     "Cheer up!", "Hang in there.", "You are a great person"
@@ -82,7 +94,13 @@ def delete_encouragement(index):
     if index < len(data["encouragements"]):
         del data["encouragements"][index]
     save_data(data)
-
+    
+def contains_phrase(message, words):
+    message = message.lower()
+    return any(
+        re.search(r"(?<!\w)" + re.escape(word.lower()) + r"(?!\w)", message)
+        for word in words
+    )
 intents = discord.Intents.default()
 intents.message_content = True
 intents.messages = True
@@ -120,17 +138,27 @@ async def on_message(message):
 
         if not options:
             options = starter_encouragements
+        if contains_phrase(msg, data.get("crisis_words", [])):
+            await message.channel.send(data["crisis_response"])
     
+        elif contains_phrase(msg, sad_words):
+            await message.channel.send(random.choice(options))
+    
+        elif contains_phrase(msg, mean_words):
+            await message.channel.send(
+                "Let's be kind to each other ❤️ " + message.author.mention)
         # if any(word in msg.lower() for word in sad_words):
         #     await message.channel.send(random.choice(options))
-        if any(word in msg.lower() for word in data.get("crisis_words", [])):
-            await message.channel.send(data["crisis_response"])
+        # if any(word in msg.lower() for word in data.get("crisis_words", [])):
+        #     await message.channel.send(data["crisis_response"])
         
-        elif any(word in msg.lower() for word in sad_words):
-            await message.channel.send(random.choice(options))
+        # elif any(word in msg.lower() for word in sad_words):
+        #     await message.channel.send(random.choice(options))
 
-        if any(word in msg.lower() for word in mean_words):
-            await message.channel.send("That's not very nice " + message.author.mention)
+        # if any(word in msg.lower() for word in mean_words):
+        #     await message.channel.send("That's not very nice " + message.author.mention)
+
+        
 
     if msg.startswith("/new"):
         encouraging_message = msg.split("/new ", 1)[1]
